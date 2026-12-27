@@ -1825,7 +1825,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     <div class="ayork-about-hero">
      ${logoSrc}
      <div>
-      <div style="font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:#7cc0ff;font-weight:700;margin-bottom:4px">Concepto institucional propuesto</div>
+      <div style="font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:#7cc0ff;font-weight:700;margin-bottom:4px">Identidad institucional</div>
       <h2>AYORK</h2>
       <p style="font-weight:600;color:#fca400;margin-bottom:6px">Advanced Yield &amp; Optimization for Reliable Knowledge</p>
       <p><strong>Tecnología avanzada y optimización para soluciones de ingeniería confiables.</strong><br>Ingeniería, tecnología e innovación integradas para desarrollar herramientas eficientes, claras y confiables.</p>
@@ -1841,9 +1841,14 @@ window.addEventListener('DOMContentLoaded',()=>{
     </div>
 
     <div class="panel" style="margin-top:14px">
-     <h3>Identidad visual y visión multidisciplinaria</h3>
-     <p style="line-height:1.65">La geometría modular del logotipo de <strong>AYORK</strong> ofrece una ventaja conceptual clave: no encasilla la marca exclusivamente en la ingeniería eléctrica ni en el desarrollo de software. Su estructura tridimensional y equilibrada permite proyectarla como una plataforma <strong>multidisciplinaria</strong> capaz de crecer hacia distintos campos de la ingeniería, las energías renovables, la automatización y la tecnología.</p>
-     <div class="notice" style="margin-top:10px"><strong>Nota de identidad:</strong> la frase <em>«Advanced Yield &amp; Optimization for Reliable Knowledge»</em> y su traducción institucional son una <strong>propuesta de identidad de marca</strong> para AYORK, no una traducción literal palabra por palabra ni una descripción oficial previa de cada elemento gráfico del diseño.</div>
+     <h3>Significado del logotipo AYORK</h3>
+     <p style="line-height:1.65">La geometría modular del logotipo de <strong>AYORK</strong> representa una marca <strong>multidisciplinaria</strong> capaz de crecer hacia distintos campos de la ingeniería, las energías renovables, la automatización y la tecnología:</p>
+     <ul style="margin:8px 0 0 18px;line-height:1.75">
+      <li><strong>Círculo y anillo exterior (azul y rojo):</strong> simbolizan unidad, continuidad, precisión técnica y protección integral en cada proyecto.</li>
+      <li><strong>Cubo isométrico central:</strong> expresa estructura, solidez, pensamiento tridimensional e integración de múltiples áreas de la ingeniería.</li>
+      <li><strong>Tres caras de color (verde, amarillo-naranja y rojo):</strong> reflejan la sinergia entre sostenibilidad y eficiencia energética (verde), energía e innovación (amarillo-naranja) y potencia, seguridad y rigor (rojo).</li>
+      <li><strong>Líneas y vértices blancos internos:</strong> representan conexión, flujo de energía, claridad de cálculo y la unión entre conocimiento y ejecución.</li>
+     </ul>
     </div>
 
     <div class="panel" style="margin-top:14px">

@@ -113,7 +113,7 @@ const orb=document.createElement('div');orb.className='orb';logo.before(orb);orb
 if(calm)return;
 const sp=document.createElement('div');sp.id='splash';sp.title='Toque para omitir';
 sp.append(logo.cloneNode(true),hero.querySelector('.ayname').cloneNode(true));
-document.body.append(sp);sp.onclick=()=>sp.remove();setTimeout(()=>sp.remove(),2300);
+document.body.append(sp);sp.onclick=()=>sp.remove();setTimeout(()=>sp.remove(),2850);
 const bar=document.createElement('div');bar.id='bar';document.body.append(bar);
 addEventListener('click',e=>{const b=e.target.closest('.btn,.nav button');if(!b)return;
  const r=b.getBoundingClientRect(),s=document.createElement('span');s.className='rip';

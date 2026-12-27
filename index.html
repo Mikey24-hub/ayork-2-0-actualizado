@@ -124,7 +124,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.app{display:gri
 
 
 /* === Estilo Minimalista & Widgets del Panel Principal === */
-#splash{animation:out .4s .75s cubic-bezier(.2,.8,.2,1) forwards !important}
+#splash{animation:out .55s 2.15s cubic-bezier(.2,.8,.2,1) forwards !important}
 .hero-brand{padding:clamp(18px,3vw,30px) 16px !important;border-radius:18px !important;background:linear-gradient(135deg,#0f1f33 0%,#16324f 100%) !important}
 .hero-brand .logo{width:clamp(84px,16vw,124px) !important;animation:float 6s ease-in-out infinite !important;filter:drop-shadow(0 6px 18px rgba(0,0,0,.35)) !important}
 .hero-brand .ayname{font-size:clamp(32px,7vw,58px) !important;animation:none !important;background:none !important;color:#fff !important;-webkit-text-fill-color:#fff !important;letter-spacing:.1em !important}
@@ -428,7 +428,7 @@ const orb=document.createElement('div');orb.className='orb';logo.before(orb);orb
 if(calm)return;
 const sp=document.createElement('div');sp.id='splash';sp.title='Toque para omitir';
 sp.append(logo.cloneNode(true),hero.querySelector('.ayname').cloneNode(true));
-document.body.append(sp);sp.onclick=()=>sp.remove();setTimeout(()=>sp.remove(),2300);
+document.body.append(sp);sp.onclick=()=>sp.remove();setTimeout(()=>sp.remove(),2850);
 const bar=document.createElement('div');bar.id='bar';document.body.append(bar);
 addEventListener('click',e=>{const b=e.target.closest('.btn,.nav button');if(!b)return;
  const r=b.getBoundingClientRect(),s=document.createElement('span');s.className='rip';

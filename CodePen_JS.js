@@ -92,7 +92,7 @@ function renderDashboard(){const t=totals();$('mW').textContent=fmt(t.P,0)+' W';
 function renderScope(){projectScope()}
 function renderReport(){const t=totals(),checks=state.circuits.map(c=>({c,v:conductorCalc(c)}));const pending=checks.filter(x=>x.v.status!=='REVISAR OK*').length;$('reportStatus').innerHTML=`<p><b>${escapeHTML(state.project.name||'Proyecto sin nombre')}</b> · ${state.circuits.length} circuitos · ${fmt(t.P,0)} W instalados · ${fmt(t.S,0)} VA instalados.</p><p>Datos válidos de carga: ${t.valid}/${state.circuits.length}. Verificaciones parametrizadas pendientes o por revisar: ${pending}.</p><div class="notice red">Este informe es preliminar. No incluye un cálculo reglamentario completo de demanda, cortocircuito, coordinación de protecciones, canalizaciones, armónicos, iluminación, planos ni dictamen de inspección.</div>`}
 function renderAll(){renderCircuits();renderBalance();renderConductors();renderProtections();renderEarth();renderAssemblies();renderDashboard();renderScope();renderReport();const t=totals();$('sumP').textContent=fmt(t.P,0)+' W';$('sumS').textContent=fmt(t.S,0)+' VA';$('sumQ').textContent=fmt(t.Q,0)+' var';$('sumDemand').textContent=t.demandVA===null?'Pendiente':fmt(t.demandVA,0)+' VA';}
-function go(id){if(!id||!document.getElementById(id))return;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const crumbs={dashboard:'Panel principal',project:'Datos del proyecto',loads:'Cuadro de cargas',balance:'Equilibrio de fases',conductors:'Conductores',protections:'Protecciones',grounding:'Puesta a tierra',assemblies:'Armados BT / MT',norms:'Normativa',reports:'Informes',settings:'Ajustes',solar:'Energía Solar FV'};const navBtn=document.querySelector(`.nav button[data-page="${id}"]`);$('crumb').textContent=crumbs[id]||(navBtn?navBtn.textContent.trim():'Panel principal');try{localStorage.setItem('ayork_active_page',id)}catch(e){}try{history.replaceState(null,'','#'+id)}catch(e){}window.scrollTo({top:0,behavior:'smooth'})}
+function go(id,opts){if(!id||!document.getElementById(id))return;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const crumbs={dashboard:'Panel principal',project:'Datos del proyecto',loads:'Cuadro de cargas',balance:'Equilibrio de fases',conductors:'Conductores',protections:'Protecciones',grounding:'Puesta a tierra',assemblies:'Armados BT / MT',norms:'Normativa',reports:'Informes',settings:'Ajustes',solar:'Energía Solar FV'};const navBtn=document.querySelector(`.nav button[data-page="${id}"]`);const crumb=$('crumb');if(crumb)crumb.textContent=crumbs[id]||(navBtn?navBtn.textContent.replace(/^[^\wÁÉÍÓÚáéíóúÑñ]+/,'').trim():'Panel principal');try{localStorage.setItem('ayork_active_page',id)}catch(e){}try{if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}catch(e){}if(!(opts&&opts.noScroll)){window.scrollTo({top:0,behavior:(opts&&opts.instant)?'auto':'smooth'})}}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});
 $('circuits').addEventListener('change',e=>{const c=e.target.closest('.circuit');if(!c)return;const obj=state.circuits.find(x=>x.id===c.dataset.id);if(!obj)return;const k=e.target.dataset.key;if(!k)return;let v=e.target.value;if(k==='continuous')v=v==='Sí';else if(e.target.type==='number')v=v===''?'':n(v);obj[k]=v;persist();renderAll()});
 document.querySelectorAll('#project input,#project select').forEach(el=>el.addEventListener('change',projectRead));
@@ -955,13 +955,32 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
 });
 
-/* === Restaurar sección activa solo si viene en la URL (#hash) === */
-window.addEventListener('DOMContentLoaded',()=>{
- setTimeout(()=>{
+/* === Restaurar SIEMPRE la sección activa exacta al recargar (hash o localStorage) === */
+(function(){
+ function getTargetPage(){
   const hash=(location.hash||'').replace(/^#/,'').trim();
-  if(hash&&hash!=='dashboard'&&document.getElementById(hash))go(hash);
- },0);
-});
+  if(hash&&document.getElementById(hash))return hash;
+  try{
+   const saved=(localStorage.getItem('ayork_active_page')||'').trim();
+   if(saved&&document.getElementById(saved))return saved;
+  }catch(e){}
+  return 'dashboard';
+ }
+ function restoreActivePage(){
+  const target=getTargetPage();
+  if(target&&document.getElementById(target)){
+   go(target,{instant:true});
+  }
+ }
+ window.addEventListener('DOMContentLoaded',()=>{
+  // Ejecutar después de que todos los listeners DOMContentLoaded creen #settings, #solar y paneles
+  setTimeout(restoreActivePage,0);
+ });
+ window.addEventListener('hashchange',()=>{
+  const hash=(location.hash||'').replace(/^#/,'').trim();
+  if(hash&&document.getElementById(hash))go(hash,{instant:true});
+ });
+})();
 
 /* === Módulos E/F/H: Explicación de calibres, GFCI/AFCI/DPS y Exportación DXF === */
 function buildWireExplainHTML(){

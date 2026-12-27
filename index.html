@@ -2106,5 +2106,79 @@ window.addEventListener('DOMContentLoaded',()=>{
  }
  renderUnifilarSVG();
 });
+/* === SECCIÓN INFORMATIVA: ACERCA DE AYORK (#about) === */
+(function(){
+ const style=document.createElement('style');
+ style.textContent=`
+  .ayork-about-hero{display:flex;flex-wrap:wrap;align-items:center;gap:22px;padding:26px;border-radius:18px;background:linear-gradient(135deg,#0f1f33 0%,#1d1e8c 65%,#16324f 100%);color:#fff;margin-bottom:18px;box-shadow:0 12px 32px rgba(15,31,51,.18)}
+  .ayork-about-hero svg.logo{width:96px;height:96px;flex-shrink:0;filter:drop-shadow(0 6px 16px rgba(0,0,0,.35));animation:float 6s ease-in-out infinite}
+  .ayork-about-hero h2{margin:0 0 6px;font-size:clamp(1.4rem,3vw,2rem);letter-spacing:.08em}
+  .ayork-about-hero p{margin:0;color:rgba(255,255,255,.88);max-width:680px;line-height:1.5}
+  .ayork-acronym-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:16px 0}
+  .ayork-letter-card{padding:16px 14px;border-radius:14px;background:var(--card,#fff);border:1px solid rgba(29,30,140,.14);border-top:4px solid var(--c,#1d1e8c);transition:transform .25s,box-shadow .25s}
+  .ayork-letter-card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(15,31,51,.12)}
+  .ayork-letter-card .big{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:10px;background:var(--c,#1d1e8c);color:#fff;font-size:1.35rem;font-weight:800;margin-bottom:10px}
+  .ayork-letter-card b{display:block;font-size:1.02rem;color:var(--text,#10243a)}
+  .ayork-letter-card small{display:block;color:#5c6f82;margin-top:4px;line-height:1.4}
+  [data-theme="dark"] .ayork-letter-card{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+  [data-theme="dark"] .ayork-letter-card b{color:#f1f5f9}
+ `;
+ document.head.appendChild(style);
+})();
+
+window.addEventListener('DOMContentLoaded',()=>{
+ const nav=document.getElementById('nav');
+ if(nav&&!nav.querySelector('button[data-page="about"]')){
+  nav.insertAdjacentHTML('beforeend','<button data-page="about"><span class="ico">ℹ</span>Acerca de AYORK</button>');
+ }
+ const content=document.querySelector('.content');
+ if(content&&!document.getElementById('about')){
+  const logoSrc=document.querySelector('.hero-brand .logo')?.outerHTML||'';
+  content.insertAdjacentHTML('beforeend',`
+   <section class="page" id="about">
+    <div class="head"><div><div class="eyebrow">Identidad institucional</div><h1>Acerca de AYORK</h1><p>Concepto de marca, filosofía multidisciplinaria y propósito de la plataforma AYORK 2.0.</p></div></div>
+    <div class="ayork-about-hero">
+     ${logoSrc}
+     <div>
+      <div style="font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:#7cc0ff;font-weight:700;margin-bottom:4px">Concepto institucional propuesto</div>
+      <h2>AYORK</h2>
+      <p style="font-weight:600;color:#fca400;margin-bottom:6px">Advanced Yield &amp; Optimization for Reliable Knowledge</p>
+      <p><strong>Tecnología avanzada y optimización para soluciones de ingeniería confiables.</strong><br>Ingeniería, tecnología e innovación integradas para desarrollar herramientas eficientes, claras y confiables.</p>
+     </div>
+    </div>
+
+    <div class="ayork-acronym-grid">
+     <div class="ayork-letter-card" style="--c:#1d1e8c"><div class="big">A</div><b>Advanced · Avanzado</b><small>Uso de metodologías modernas, automatización y herramientas digitales orientadas a la ingeniería aplicada.</small></div>
+     <div class="ayork-letter-card" style="--c:#009457"><div class="big">Y</div><b>Yield · Rendimiento</b><small>Búsqueda constante de eficiencia energética, desempeño técnico y mejor aprovechamiento de los recursos.</small></div>
+     <div class="ayork-letter-card" style="--c:#fca400"><div class="big">O</div><b>Optimization · Optimización</b><small>Cálculos, comparativas y criterios claros que permiten tomar mejores decisiones de diseño desde el inicio.</small></div>
+     <div class="ayork-letter-card" style="--c:#e4072f"><div class="big">R</div><b>Reliable · Confiable</b><small>Enfoque en seguridad, trazabilidad de datos, supuestos transparentes y verificación rigurosa.</small></div>
+     <div class="ayork-letter-card" style="--c:#1d4e89"><div class="big">K</div><b>Knowledge · Conocimiento</b><small>Transformación de normas, criterios técnicos y experiencia en documentación comprensible y útil.</small></div>
+    </div>
+
+    <div class="panel" style="margin-top:14px">
+     <h3>Identidad visual y visión multidisciplinaria</h3>
+     <p style="line-height:1.65">La geometría modular del logotipo de <strong>AYORK</strong> ofrece una ventaja conceptual clave: no encasilla la marca exclusivamente en la ingeniería eléctrica ni en el desarrollo de software. Su estructura tridimensional y equilibrada permite proyectarla como una plataforma <strong>multidisciplinaria</strong> capaz de crecer hacia distintos campos de la ingeniería, las energías renovables, la automatización y la tecnología.</p>
+     <div class="notice" style="margin-top:10px"><strong>Nota de identidad:</strong> la frase <em>«Advanced Yield &amp; Optimization for Reliable Knowledge»</em> y su traducción institucional son una <strong>propuesta de identidad de marca</strong> para AYORK, no una traducción literal palabra por palabra ni una descripción oficial previa de cada elemento gráfico del diseño.</div>
+    </div>
+
+    <div class="panel" style="margin-top:14px">
+     <h3>Sobre AYORK 2.0 y alcance técnico</h3>
+     <ul style="margin:8px 0 0 18px;line-height:1.7">
+      <li>Aplicación web independiente: funciona en línea o <strong>100% sin internet</strong> desde el navegador.</li>
+      <li>Datos almacenados localmente en tu equipo mediante <code>localStorage</code>, con exportación e importación de respaldos JSON.</li>
+      <li>Incluye módulos de proyecto y zonas, cuadro de cargas, equilibrio de fases, conductores, protecciones, puesta a tierra (Wenner/IEEE 80), diagrama unifilar normativo (DXF), Solar FV animado, armados BT/MT y reportes.</li>
+     </ul>
+     <div class="notice red" style="margin-top:12px"><strong>Control de validez:</strong> AYORK es una herramienta de apoyo al prediseño y documentación; no declara «CUMPLE RETIE». Todo diseño final requiere revisión, validación y firma de un profesional competente conforme a la normativa vigente.</div>
+    </div>
+   </section>
+  `);
+ }
+ // Re-sincronizar si la página guardada al recargar era #about
+ const hash=(location.hash||'').replace(/^#/,'').trim();
+ let saved='';try{saved=(localStorage.getItem('ayork_active_page')||'').trim()}catch(e){}
+ if((hash==='about'||(!hash&&saved==='about'))&&document.getElementById('about')){
+  setTimeout(()=>go('about',{instant:true}),0);
+ }
+});
 </script>
 </body></html>

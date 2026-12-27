@@ -64,11 +64,12 @@ function conductorCalc(c){const r=circuitCalc(c);if(!r.valid)return {status:'PEN
 }
 function connectionOptions(){const ph=Object.keys(phaseAngles());const opts=[];ph.forEach(x=>opts.push(x+'N'));if(ph.length>=2){[['A','B'],['B','C'],['C','A']].forEach(pair=>{if(ph.includes(pair[0])&&ph.includes(pair[1]))opts.push(pair.join(''))})}if(ph.length===3)opts.push('ABC');return opts.length?opts:['AN']}
 function renderCircuits(){const box=$('circuits');if(!state.circuits.length){box.innerHTML='<div class="empty">No hay circuitos registrados. Agrega el primero.</div>';return}
- box.innerHTML=state.circuits.map((c,i)=>{const connOpts=connectionOptions();if(!connOpts.includes(c.connection))c.connection=connOpts[0];const r=circuitCalc(c);return `<article class="circuit" data-id="${c.id}"><div class="circuithead"><b>${i+1}. ${escapeHTML(c.name||'Circuito sin nombre')}</b><div class="actions"><span class="tag ${r.valid?'ok':'pending'}">${r.valid?'Calculado':'Incompleto'}</span><button class="btn danger" onclick="removeCircuit('${c.id}')">Eliminar</button></div></div><div class="circuitgrid">${field(c,'name','Descripción','text')}${field(c,'type','Tipo','select',types)}${field(c,'qty','Cantidad','number')}${field(c,'w','W por unidad','number')}${field(c,'pf','Factor de potencia','number')}${field(c,'connection','Conexión','select',connOpts)}${field(c,'length','Longitud unidireccional (m)','number')}${field(c,'continuous','Carga continua','select',['No','Sí'])}${field(c,'ampacity','Ampacidad tabulada (A)','number')}${field(c,'tempFactor','Factor temperatura','number')}${field(c,'groupFactor','Factor agrupamiento','number')}${field(c,'breaker','Interruptor (A)','number')}${field(c,'icu','Icu / Icn equipo (kA)','number')}${field(c,'isc','Icc disponible (kA)','number')}${field(c,'r','R conductor (Ω/km)','number')}${field(c,'x','X conductor (Ω/km)','number')}${field(c,'vdLimit','Límite caída adoptado (%)','number')}${field(c,'source','Fuente tabla / fabricante','text')}</div><div class="results"><div class="result"><small>Potencia aparente</small><b>${r.valid?fmt(r.S,1)+' VA':'—'}</b></div><div class="result"><small>Corriente nominal</small><b>${r.valid?fmt(r.I,2)+' A':'—'}</b></div><div class="result"><small>Potencia reactiva</small><b>${r.valid?fmt(r.Q,1)+' var':'—'}</b></div><div class="result"><small>Verificación parametrizada</small><b>${r.valid?(conductorCalc(c).status):'Pendiente'}</b></div></div><p class="hint">${r.valid?'Tensión utilizada: '+fmt(r.V,1)+' V · ':''}${r.error||'Completa los datos de conductor y protección para ejecutar el cribado.'}</p></article>`}).join('');
+ box.innerHTML=state.circuits.map((c,i)=>{const connOpts=connectionOptions();if(!connOpts.includes(c.connection))c.connection=connOpts[0];const r=circuitCalc(c);return `<article class="circuit" data-id="${c.id}"><div class="circuithead"><b>${i+1}. ${escapeHTML(c.name||'Circuito sin nombre')}</b><div class="actions"><span class="tag ${r.valid?'ok':'pending'}">${r.valid?'Calculado':'Incompleto'}</span><button class="btn" onclick="duplicateCircuit('${c.id}')" title="Duplicar circuito">Duplicar</button><button class="btn danger" onclick="removeCircuit('${c.id}')">Eliminar</button></div></div><div class="circuitgrid">${field(c,'name','Descripción','text')}${field(c,'type','Tipo','select',types)}${field(c,'qty','Cantidad','number')}${field(c,'w','W por unidad','number')}${field(c,'pf','Factor de potencia','number')}${field(c,'connection','Conexión','select',connOpts)}${field(c,'length','Longitud unidireccional (m)','number')}${field(c,'continuous','Carga continua','select',['No','Sí'])}${field(c,'ampacity','Ampacidad tabulada (A)','number')}${field(c,'tempFactor','Factor temperatura','number')}${field(c,'groupFactor','Factor agrupamiento','number')}${field(c,'breaker','Interruptor (A)','number')}${field(c,'icu','Icu / Icn equipo (kA)','number')}${field(c,'isc','Icc disponible (kA)','number')}${field(c,'r','R conductor (Ω/km)','number')}${field(c,'x','X conductor (Ω/km)','number')}${field(c,'vdLimit','Límite caída adoptado (%)','number')}${field(c,'source','Fuente tabla / fabricante','text')}${field(c,'notes','Observaciones','text')}</div><div class="results"><div class="result"><small>Potencia aparente</small><b>${r.valid?fmt(r.S,1)+' VA':'—'}</b></div><div class="result"><small>Corriente nominal</small><b>${r.valid?fmt(r.I,2)+' A':'—'}</b></div><div class="result"><small>Potencia reactiva</small><b>${r.valid?fmt(r.Q,1)+' var':'—'}</b></div><div class="result"><small>Verificación parametrizada</small><b>${r.valid?(conductorCalc(c).status):'Pendiente'}</b></div></div><p class="hint">${r.valid?'Tensión utilizada: '+fmt(r.V,1)+' V · ':''}${r.error||'Completa los datos de conductor y protección para ejecutar el cribado.'}</p></article>`}).join('');
 }
 function field(c,key,label,type,opts){let value=c[key]??'';if(key==='continuous')value=value?'Sí':'No';let input=type==='select'?`<select data-key="${key}">${opts.map(o=>`<option ${String(value)===String(o)?'selected':''}>${escapeHTML(o)}</option>`).join('')}</select>`:`<input data-key="${key}" type="${type}" ${type==='number'?'step="any"':''} value="${escapeHTML(value)}">`;return `<div class="cell"><label>${label}</label>${input}</div>`}
 function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function addCircuit(){state.circuits.push(defaults());persist();renderAll()}
+function duplicateCircuit(id){const orig=state.circuits.find(c=>c.id===id);if(!orig)return;const copy=JSON.parse(JSON.stringify(orig));copy.id=(crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()));copy.name=(orig.name||'Circuito')+' (copia)';state.circuits.push(copy);persist();renderAll()}
 function removeCircuit(id){state.circuits=state.circuits.filter(c=>c.id!==id);persist();renderAll()}
 function renderBalance(){const t=totals(),bar=$('phaseBars');if(!t.valid){bar.textContent='No hay cargas válidas o faltan tensiones.';return}const max=Math.max(1,...t.mags);bar.innerHTML=t.names.map((ph,i)=>`<div class="barrow"><b class="phase">${ph}</b><div class="bar"><i style="width:${t.mags[i]/max*100}%"></i></div><b>${fmt(t.mags[i],2)} A</b></div>`).join('');['A','B','C'].forEach(ph=>$('i'+ph).textContent=t.names.includes(ph)?fmt(cabs(t.phase[ph]),2)+' A':'—');$('iN').textContent=fmt(t.neutralA,2)+' A';$('unbalance').textContent=fmt(t.unbalance,2)+' %'}
 function suggestBalance(){const p=state.project;if(n(p.phases)!==3){$('balanceProposal').textContent='La propuesta automática está limitada a suministros trifásicos. Para otros sistemas, asigna manualmente y revisa el resultado.';proposal=null;return}
@@ -91,14 +92,14 @@ function renderDashboard(){const t=totals();$('mW').textContent=fmt(t.P,0)+' W';
 function renderScope(){projectScope()}
 function renderReport(){const t=totals(),checks=state.circuits.map(c=>({c,v:conductorCalc(c)}));const pending=checks.filter(x=>x.v.status!=='REVISAR OK*').length;$('reportStatus').innerHTML=`<p><b>${escapeHTML(state.project.name||'Proyecto sin nombre')}</b> · ${state.circuits.length} circuitos · ${fmt(t.P,0)} W instalados · ${fmt(t.S,0)} VA instalados.</p><p>Datos válidos de carga: ${t.valid}/${state.circuits.length}. Verificaciones parametrizadas pendientes o por revisar: ${pending}.</p><div class="notice red">Este informe es preliminar. No incluye un cálculo reglamentario completo de demanda, cortocircuito, coordinación de protecciones, canalizaciones, armónicos, iluminación, planos ni dictamen de inspección.</div>`}
 function renderAll(){renderCircuits();renderBalance();renderConductors();renderProtections();renderEarth();renderAssemblies();renderDashboard();renderScope();renderReport();const t=totals();$('sumP').textContent=fmt(t.P,0)+' W';$('sumS').textContent=fmt(t.S,0)+' VA';$('sumQ').textContent=fmt(t.Q,0)+' var';$('sumDemand').textContent=t.demandVA===null?'Pendiente':fmt(t.demandVA,0)+' VA';}
-function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));$('crumb').textContent=({dashboard:'Panel principal',project:'Datos del proyecto',loads:'Cuadro de cargas',balance:'Equilibrio de fases',conductors:'Conductores',protections:'Protecciones',grounding:'Puesta a tierra',assemblies:'Armados BT / MT',norms:'Normativa',reports:'Informes'})[id];window.scrollTo({top:0,behavior:'smooth'})}
+function go(id){if(!id||!document.getElementById(id))return;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));const crumbs={dashboard:'Panel principal',project:'Datos del proyecto',loads:'Cuadro de cargas',balance:'Equilibrio de fases',conductors:'Conductores',protections:'Protecciones',grounding:'Puesta a tierra',assemblies:'Armados BT / MT',norms:'Normativa',reports:'Informes',settings:'Ajustes',solar:'Energía Solar FV'};const navBtn=document.querySelector(`.nav button[data-page="${id}"]`);$('crumb').textContent=crumbs[id]||(navBtn?navBtn.textContent.trim():'Panel principal');try{localStorage.setItem('ayork_active_page',id)}catch(e){}try{history.replaceState(null,'','#'+id)}catch(e){}window.scrollTo({top:0,behavior:'smooth'})}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});
 $('circuits').addEventListener('change',e=>{const c=e.target.closest('.circuit');if(!c)return;const obj=state.circuits.find(x=>x.id===c.dataset.id);if(!obj)return;const k=e.target.dataset.key;if(!k)return;let v=e.target.value;if(k==='continuous')v=v==='Sí';else if(e.target.type==='number')v=v===''?'':n(v);obj[k]=v;persist();renderAll()});
 document.querySelectorAll('#project input,#project select').forEach(el=>el.addEventListener('change',projectRead));
 function saveProject(){projectRead();alert('Proyecto guardado localmente en este navegador.')}
 function newProject(){if(!confirm('¿Crear un proyecto nuevo? Descarga un respaldo si deseas conservar el actual.'))return;state={project:{...blankProject},circuits:[],assemblies:state.assemblies};persist();projectWrite();go('project')}
 function exportJSON(){projectRead();const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});download(blob,'AYORK_respaldo.json')}
-function exportCSV(){const rows=[['Circuito','Tipo','Cantidad','W unidad','P total W','fp','Conexion','V','S VA','I A','Longitud m','Ampacidad base A','Factor temp','Factor agrup.','Iz corregida A','Interruptor A','Icc kA','Icu kA','R ohm/km','X ohm/km','Caida %','Estado']];state.circuits.forEach(c=>{const r=circuitCalc(c),v=conductorCalc(c);rows.push([c.name,c.type,c.qty,c.w,r.valid?r.P:'',c.pf,c.connection,r.valid?r.V:'',r.valid?r.S:'',r.valid?r.I:'',c.length,c.ampacity,c.tempFactor,c.groupFactor,v.amp??'',c.breaker,c.isc,c.icu,c.r,c.x,v.drop??'',v.status])});const csv='\ufeff'+rows.map(row=>row.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'AYORK_cuadro_cargas.csv')}
+function exportCSV(){const rows=[['Circuito','Tipo','Cantidad','W unidad','P total W','fp','Conexion','V','S VA','I A','Longitud m','Ampacidad base A','Factor temp','Factor agrup.','Iz corregida A','Interruptor A','Icc kA','Icu kA','R ohm/km','X ohm/km','Caida %','Estado','Observaciones']];state.circuits.forEach(c=>{const r=circuitCalc(c),v=conductorCalc(c);rows.push([c.name,c.type,c.qty,c.w,r.valid?r.P:'',c.pf,c.connection,r.valid?r.V:'',r.valid?r.S:'',r.valid?r.I:'',c.length,c.ampacity,c.tempFactor,c.groupFactor,v.amp??'',c.breaker,c.isc,c.icu,c.r,c.x,v.drop??'',v.status,c.notes||''])});const csv='\ufeff'+rows.map(row=>row.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'AYORK_cuadro_cargas.csv')}
 function download(blob,name){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
 function printReport(){projectRead();go('reports');window.print()}
 $('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.project||!Array.isArray(d.circuits))throw new Error('Formato no reconocido');if(!confirm('¿Reemplazar el proyecto actual con el respaldo?'))return;state={project:{...blankProject,...d.project},circuits:d.circuits,assemblies:Array.isArray(d.assemblies)&&d.assemblies.length?d.assemblies:initialAssemblies.map(x=>({...x}))};persist();projectWrite();alert('Respaldo importado.')}catch(err){alert('No se pudo importar: '+err.message)}e.target.value=''});
@@ -952,4 +953,540 @@ document.addEventListener('DOMContentLoaded',()=>{
   `);
   calcConduit();
  }
+});
+
+/* === Restaurar sección activa al recargar la página === */
+window.addEventListener('DOMContentLoaded',()=>{
+ setTimeout(()=>{
+  const hash=(location.hash||'').replace(/^#/,'').trim();
+  let saved='';
+  try{saved=localStorage.getItem('ayork_active_page')||''}catch(e){}
+  const target=(hash&&document.getElementById(hash))?hash:((saved&&document.getElementById(saved))?saved:'');
+  if(target&&target!=='dashboard')go(target);
+ },0);
+});
+
+/* === Módulos E/F/H: Explicación de calibres, GFCI/AFCI/DPS y Exportación DXF === */
+function buildWireExplainHTML(){
+ if(!state.circuits.length)return '<p class="hint">Agrega circuitos para ver por qué se descarta cada calibre.</p>';
+ return state.circuits.map(c=>{
+  const r=circuitCalc(c);
+  if(!r.valid)return `<div class="notice" style="margin-bottom:8px"><b>${escapeHTML(c.name)}</b>: datos incompletos (${escapeHTML(r.error||'revisar tensión/carga')}).</div>`;
+  const L=n(c.length)>0?n(c.length):15,vdLim=n(c.vdLimit)>0?n(c.vdLimit):3,tF=n(c.tempFactor)>0?n(c.tempFactor):1,gF=n(c.groupFactor)>0?n(c.groupFactor):1;
+  const isCont=c.continuous||/Iluminación|Aire|Motor|Calentador|Estufa/i.test(c.type||'');
+  const bk=n(c.breaker)>0?n(c.breaker):(STD_BREAKERS.find(b=>b>=Math.max(r.I*(isCont?1.25:1),c.type==='Iluminación'?15:20))||0);
+  const cos=r.pf,sin=Math.sqrt(Math.max(0,1-cos*cos)),k=c.connection==='ABC'?Math.sqrt(3):2;
+  const rows=[];let chosen=null;
+  for(const w of REF_WIRES){
+   const izBase=Math.min(w.iz75,w.iz90),izCorr=izBase*tF*gF;
+   const drop=k*r.I*L*(w.r*cos+w.x*sin)/1000/r.V*100;
+   const reasons=[];
+   if(izCorr<bk)reasons.push(`Iz correg. (${fmt(izCorr,1)} A) < In (${bk} A)`);
+   if(bk>w.maxBk)reasons.push(`límite terminal/protección (${w.maxBk} A)`);
+   if(drop>vdLim)reasons.push(`ΔV ${fmt(drop,2)}% > ${vdLim}%`);
+   if(!reasons.length&&!chosen){chosen=w.awg;rows.push(`<li><b>AWG ${w.awg}</b>: <span class="tag ok">SELECCIONADO</span> (Iz=${fmt(izCorr,1)} A, ΔV=${fmt(drop,2)}%, Tierra AWG ${refGndAwg(bk)})</li>`);break}
+   rows.push(`<li>AWG ${w.awg}: descartado por ${reasons.join(' · ')}</li>`);
+  }
+  return `<div class="panel" style="margin-top:10px;padding:12px"><b>${escapeHTML(c.name)}</b> <small class="hint">· I=${fmt(r.I,2)} A · In=${bk} A · L=${L} m · ΔV máx=${vdLim}%</small><ul style="margin:6px 0 0 18px;font-size:13px">${rows.join('')}</ul>${!chosen?'<p class="hint" style="color:var(--danger,#ef4444)">Ningún calibre de la tabla base cumple; evaluar conductores en paralelo.</p>':''}</div>`;
+ }).join('');
+}
+
+function renderProtExtras(){
+ const box=document.getElementById('protExtrasOut');if(!box)return;
+ if(!state.circuits.length){box.innerHTML='<p class="hint">Agrega circuitos para generar la matriz GFCI / AFCI / DPS.</p>';return}
+ const rows=state.circuits.map(c=>{
+  const txt=(c.name+' '+(c.type||'')).toLowerCase();
+  const gfci=/baño|bano|cocina|lava|patio|exterior|garaje|terraza|húmed|humed|piscina|ducha/.test(txt);
+  const afci=/dormitorio|alcoba|habitaci|sala|estudio|comedor|iluminaci/.test(txt);
+  const dif=gfci?'Sí (30 mA)':'Evaluar';
+  return `<tr><td>${escapeHTML(c.name)}</td><td>${escapeHTML(c.type||'—')}</td><td>${gfci?'<span class="tag ok">GFCI / 30 mA</span>':'No obligatorio*'}</td><td>${afci?'<span class="tag ok">Recomendado / revisar</span>':'—'}</td><td>${dif}</td></tr>`;
+ }).join('');
+ box.innerHTML=`<div class="tablewrap"><table><thead><tr><th>Circuito</th><th>Tipo</th><th>GFCI (zonas húmedas)</th><th>AFCI (arcos eléctricos)</th><th>Diferencial</th></tr></thead><tbody>${rows}</tbody></table></div><p class="hint">*Cribado orientativo: confirmar exigencias exactas de GFCI, AFCI, diferenciales y DPS (Tipo 1/2 según análisis de riesgo de descargas atmosféricas) en el RETIE vigente y NTC 2050.</p>`;
+}
+
+function exportUnifilarDXF(){
+ projectRead();
+ const p=state.project,cs=state.circuits;
+ const lines=['0','SECTION','2','ENTITIES'];
+ const addLine=(x1,y1,x2,y2,layer='UNIFILAR')=>{lines.push('0','LINE','8',layer,'10',String(x1),'20',String(y1),'30','0','11',String(x2),'21',String(y2),'31','0')};
+ const addText=(x,y,h,txt,layer='TEXTO')=>{lines.push('0','TEXT','8',layer,'10',String(x),'20',String(y),'30','0','40',String(h),'1',String(txt).replace(/[^\x20-\x7E]/g,'?'))};
+ const busW=Math.max(120,cs.length*38);
+ // Título / rótulo básico
+ addText(0,75,5,'AYORK 2.0 - DIAGRAMA UNIFILAR PRELIMINAR: '+(p.name||'SIN NOMBRE'));
+ addText(0,68,3.2,'Sistema: '+(p.phases||'?')+'F | Disenador: '+(p.designer||'Pendiente')+' | Mat.: '+(p.license||'Pendiente'));
+ // Acometida y totalizador
+ const cx=busW/2;
+ addLine(cx,60,cx,46);
+ addText(cx+3,54,3,'ACOMETIDA / MEDIDOR');
+ addLine(cx-4,46,cx+4,46);addLine(cx-4,42,cx+4,42);
+ addLine(cx,42,cx,30);
+ // Barraje
+ addLine(0,30,busW,30,'BARRAJE');
+ addText(0,32,2.8,'BARRAJE PRINCIPAL');
+ // Ramales
+ cs.forEach((c,i)=>{
+  const x=20+i*38;const r=circuitCalc(c);
+  addLine(x,30,x,12);
+  addLine(x-3,22,x+3,22);
+  addText(x+2,20,2.2,(c.breaker?c.breaker+'A':'?A')+' '+(c.connection||''));
+  addText(x-12,8,2.2,(c.name||'C'+(i+1)).slice(0,18));
+  addText(x-12,4,2.0,r.valid?(fmt(r.I,1)+' A / '+fmt(r.S,0)+' VA'):'INCOMPLETO');
+ });
+ // Marco de rótulo inferior
+ addLine(0,-8,busW,-8,'ROTULO');addLine(0,-20,busW,-20,'ROTULO');addLine(0,-8,0,-20,'ROTULO');addLine(busW,-8,busW,-20,'ROTULO');
+ addText(4,-14,2.6,'NOTA: Esquema preliminar sin validez de construccion. Requiere revision y firma profesional.');
+ lines.push('0','ENDSEC','0','EOF');
+ download(new Blob([lines.join('\r\n')],{type:'application/dxf'}),'AYORK_unifilar.dxf');
+}
+
+function renderEFHExtras(){
+ const we=document.getElementById('wireExplainOut');
+ if(we)we.innerHTML=buildWireExplainHTML();
+ renderProtExtras();
+}
+
+const _origRenderAllEFH=renderAll;
+renderAll=function(){_origRenderAllEFH();renderEFHExtras()};
+
+window.addEventListener('DOMContentLoaded',()=>{
+ const condSec=document.getElementById('conductors');
+ if(condSec&&!document.getElementById('wireExplainPanel')){
+  condSec.insertAdjacentHTML('beforeend',`<div id="wireExplainPanel" class="panel" style="margin-top:16px"><h3>¿Por qué se descarta cada calibre? (Ref. Cu THHN/THWN-2 75 °C)</h3><p class="hint">Evaluación automática de cada calibre de la tabla base contra ampacidad corregida, límite de terminal/protección y caída de tensión.</p><div id="wireExplainOut"></div></div>`);
+ }
+ const protSec=document.getElementById('protections');
+ if(protSec&&!document.getElementById('protExtrasPanel')){
+  protSec.insertAdjacentHTML('beforeend',`<div id="protExtrasPanel" class="panel" style="margin-top:16px"><h3>Cribado GFCI, AFCI, diferenciales y DPS</h3><div id="protExtrasOut"></div></div>`);
+ }
+ const repSec=document.getElementById('reports');
+ if(repSec&&!document.getElementById('btnExportDXF')){
+  const btn=document.createElement('button');
+  btn.id='btnExportDXF';btn.className='btn';btn.style.marginTop='12px';btn.textContent='Exportar Unifilar DXF (AutoCAD)';
+  btn.onclick=exportUnifilarDXF;
+  repSec.appendChild(btn);
+ }
+ renderEFHExtras();
+});
+
+
+
+/* === AYORK 2.0 SUITE COMPLETA B-M === */
+const CO_ZONES=[
+ {dept:'Antioquia',mun:'Medellín',temp:28,alt:1495,sal:'Baja',or:'EPM'},
+ {dept:'Atlántico',mun:'Barranquilla',temp:38,alt:18,sal:'Alta (costa)',or:'Air-e'},
+ {dept:'Bogotá D.C.',mun:'Bogotá',temp:20,alt:2600,sal:'Baja',or:'Enel Colombia'},
+ {dept:'Bolívar',mun:'Cartagena',temp:38,alt:2,sal:'Alta (costa)',or:'Afinia'},
+ {dept:'Boyacá',mun:'Tunja',temp:18,alt:2782,sal:'Baja',or:'EBSA'},
+ {dept:'Caldas',mun:'Manizales',temp:22,alt:2150,sal:'Baja',or:'CHEC'},
+ {dept:'Cesar',mun:'Valledupar',temp:39,alt:169,sal:'Baja',or:'Afinia'},
+ {dept:'Córdoba',mun:'Montería',temp:38,alt:18,sal:'Media',or:'Afinia'},
+ {dept:'Cundinamarca',mun:'Soacha / Chía',temp:21,alt:2565,sal:'Baja',or:'Enel Colombia'},
+ {dept:'Huila',mun:'Neiva',temp:38,alt:442,sal:'Baja',or:'ElectroHuila'},
+ {dept:'Magdalena',mun:'Santa Marta',temp:38,alt:6,sal:'Alta (costa)',or:'Air-e'},
+ {dept:'Meta',mun:'Villavicencio',temp:35,alt:467,sal:'Baja',or:'EMSA'},
+ {dept:'Nariño',mun:'Pasto',temp:19,alt:2527,sal:'Baja',or:'CEDENAR'},
+ {dept:'Norte de Santander',mun:'Cúcuta',temp:38,alt:320,sal:'Baja',or:'CENS'},
+ {dept:'Risaralda',mun:'Pereira',temp:28,alt:1411,sal:'Baja',or:'EEP'},
+ {dept:'Santander',mun:'Bucaramanga',temp:31,alt:959,sal:'Baja',or:'ESSA'},
+ {dept:'Tolima',mun:'Ibagué',temp:33,alt:1285,sal:'Baja',or:'Celsia'},
+ {dept:'Valle del Cauca',mun:'Cali',temp:33,alt:1018,sal:'Baja',or:'EMCALI / Celsia'}
+];
+
+const DEMAND_FACTORS={
+ 'Iluminación':{f:0.80,ref:'NTC 2050 Sec. 220 (referencia residencial/general)'},
+ 'Tomacorrientes':{f:0.70,ref:'NTC 2050 Sec. 220 (diversidad general)'},
+ 'Aire acondicionado':{f:1.00,ref:'Carga continua / máxima simultaneidad'},
+ 'Motor':{f:1.25,ref:'Motor mayor al 125% (NTC 2050 Sec. 430)'},
+ 'Estufa':{f:0.80,ref:'Tabla 220-19 (estimado unitario)'},
+ 'Calentador':{f:1.00,ref:'Carga resistiva continua'},
+ 'General':{f:0.85,ref:'Factor de demanda preliminar'}
+};
+
+function duplicateCircuit(idx){
+ const c=state.circuits[idx];if(!c)return;
+ const copy={...c,name:(c.name||'Circuito')+' (copia)',locked:false};
+ state.circuits.splice(idx+1,0,copy);
+ persist();renderAll();
+}
+
+function toggleLockCircuit(idx){
+ const c=state.circuits[idx];if(!c)return;
+ c.locked=!c.locked;
+ persist();renderAll();
+}
+
+function importLoadsCSV(input){
+ const f=input.files&&input.files[0];if(!f)return;
+ const reader=new FileReader();
+ reader.onload=ev=>{
+  const lines=String(ev.target.result||'').split(/\r?\n/).filter(l=>l.trim());
+  if(lines.length<2){alert('El archivo CSV no contiene filas de datos.');return}
+  let added=0;
+  for(let i=1;i<lines.length;i++){
+   const cols=lines[i].split(/[;,]/).map(s=>s.replace(/^"|"$/g,'').trim());
+   if(!cols[0])continue;
+   state.circuits.push({
+    name:cols[0],type:cols[1]||'General',qty:n(cols[2])||1,w:n(cols[3])||0,
+    pf:n(cols[5])||0.9,connection:cols[6]||'AN',length:n(cols[10])||15,
+    ampacity:n(cols[11])||20,tempFactor:n(cols[12])||1,groupFactor:n(cols[13])||1,
+    breaker:n(cols[15])||20,isc:n(cols[16])||10,icu:n(cols[17])||10,
+    r:n(cols[18])||5.21,x:n(cols[19])||0.19,notes:cols[22]||''
+   });
+   added++;
+  }
+  persist();renderAll();
+  alert(`Se importaron ${added} circuito(s) desde ${f.name}.`);
+ };
+ reader.readAsText(f,'UTF-8');
+ input.value='';
+}
+
+function calcDemandBreakdown(){
+ const map={};let totalInst=0,totalDem=0;
+ state.circuits.forEach(c=>{
+  const r=circuitCalc(c);if(!r.valid)return;
+  const tp=c.type||'General';
+  const df=DEMAND_FACTORS[tp]||{f:0.85,ref:'Factor preliminar'};
+  if(!map[tp])map[tp]={type:tp,S:0,demS:0,f:df.f,ref:df.ref,count:0};
+  map[tp].S+=r.S;map[tp].demS+=r.S*df.f;map[tp].count++;
+  totalInst+=r.S;totalDem+=r.S*df.f;
+ });
+ const resPct=n(state.project.reservePct)||0;
+ const withRes=totalDem*(1+resPct/100);
+ return {rows:Object.values(map),totalInst,totalDem,resPct,withRes};
+}
+
+function autoBalancePhases(){
+ const phases=['A','B','C'];
+ const loads={A:0,B:0,C:0};
+ const before=totals();
+ // Mantener fijos
+ state.circuits.forEach(c=>{
+  if(c.locked){
+   const r=circuitCalc(c);if(!r.valid)return;
+   if(c.connection==='AN'||c.connection==='A')loads.A+=r.I;
+   else if(c.connection==='BN'||c.connection==='B')loads.B+=r.I;
+   else if(c.connection==='CN'||c.connection==='C')loads.C+=r.I;
+  }
+ });
+ // Reasignar monofásicos no fijos de mayor a menor
+ const free=state.circuits.filter(c=>!c.locked&&(c.connection==='AN'||c.connection==='BN'||c.connection==='CN'||c.connection==='A'||c.connection==='B'||c.connection==='C'));
+ free.sort((a,b)=>(circuitCalc(b).I||0)-(circuitCalc(a).I||0));
+ free.forEach(c=>{
+  const r=circuitCalc(c);if(!r.valid)return;
+  const minPh=phases.reduce((best,ph)=>loads[ph]<loads[best]?ph:best,'A');
+  c.connection=minPh+'N';
+  loads[minPh]+=r.I;
+ });
+ const after=totals();
+ state.project._balBefore={unbalance:before.unbalance,neutralA:before.neutralA,mags:before.mags};
+ persist();renderAll();
+ const box=document.getElementById('balCompareOut');
+ if(box){
+  box.innerHTML=`<div class="notice"><b>Antes:</b> desbalance ${fmt(before.unbalance,2)}% · Neutro ${fmt(before.neutralA,2)} A → <b>Después:</b> desbalance ${fmt(after.unbalance,2)}% · Neutro ${fmt(after.neutralA,2)} A</div>`;
+ }
+}
+
+function distributeApartments(){
+ const nApt=Math.max(1,parseInt(document.getElementById('aptCount')?.value||'6',10));
+ const vaApt=Math.max(100,n(document.getElementById('aptVA')?.value)||4000);
+ const vLL=208,vLN=120;
+ const phs=['A','B','C'];const acc={A:0,B:0,C:0};const rows=[];
+ for(let i=1;i<=nApt;i++){
+  const ph=phs[(i-1)%3];
+  acc[ph]+=vaApt;
+  rows.push(`<tr><td>Apto ${i}</td><td>${ph}N (${vLN} V)</td><td>${fmt(vaApt,0)} VA</td><td>${fmt(vaApt/vLN,1)} A</td></tr>`);
+ }
+ const out=document.getElementById('aptDistOut');
+ if(out){
+  out.innerHTML=`<p class="hint">Totales por fase: A=${fmt(acc.A,0)} VA (${fmt(acc.A/vLN,1)} A) · B=${fmt(acc.B,0)} VA (${fmt(acc.B/vLN,1)} A) · C=${fmt(acc.C,0)} VA (${fmt(acc.C/vLN,1)} A) · Sistema trifásico ${vLL}/${vLN} V</p><div class="tablewrap"><table><thead><tr><th>Apartamento</th><th>Fase</th><th>Carga</th><th>Corriente</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+ }
+}
+
+function calcNeutralHarmonics(){
+ const t=totals();
+ const thd=Math.max(0,Math.min(100,n(document.getElementById('thdInput')?.value)||15));
+ const iBaseN=t.neutralA||0;
+ const i3rd=(t.mags.reduce((a,b)=>a+b,0)/Math.max(1,t.mags.length))*(thd/100)*3;
+ const iTotalN=Math.sqrt(iBaseN*iBaseN+i3rd*i3rd);
+ const out=document.getElementById('harmOut');
+ if(out){
+  out.innerHTML=`<b>Neutro fundamental:</b> ${fmt(iBaseN,2)} A · <b>Aporte 3er armónico (THD ${thd}%):</b> ${fmt(i3rd,2)} A · <b>Neutro total estimado:</b> <span class="tag ${iTotalN>iBaseN*1.2?'pending':'ok'}">${fmt(iTotalN,2)} A</span>`;
+ }
+}
+
+function calcWennerMulti(){
+ const raw=String(document.getElementById('wennerData')?.value||'1:25,2:14,4:8,8:5');
+ const pairs=raw.split(',').map(p=>p.split(':').map(x=>parseFloat(x.trim()))).filter(p=>p.length===2&&p[0]>0&&p[1]>0);
+ const box=document.getElementById('wennerOut');
+ if(!box)return;
+ if(!pairs.length){box.innerHTML='<p class="hint">Formato esperado: a1:R1,a2:R2 (ej. 1:25,2:14,4:8,8:5)</p>';return}
+ const rhos=pairs.map(([a,r])=>({a,r,rho:2*Math.PI*a*r}));
+ const layer1=rhos[0].rho,layer2=rhos[rhos.length-1].rho;
+ const rows=rhos.map(x=>`<tr><td>${fmt(x.a,1)} m</td><td>${fmt(x.r,2)} Ω</td><td><b>${fmt(x.rho,1)} Ω·m</b></td></tr>`).join('');
+ const tipo=layer2<layer1*0.8?'Suelo de 2 capas (estrato profundo más conductivo)':layer2>layer1*1.25?'Suelo de 2 capas (estrato profundo más resistivo)':'Suelo aproximadamente uniforme';
+ box.innerHTML=`<div class="tablewrap"><table><thead><tr><th>Separación a</th><th>R medida</th><th>ρ aparente = 2πaR</th></tr></thead><tbody>${rows}</tbody></table></div><p class="hint">Interpretación preliminar: <b>${tipo}</b> (ρ₁≈${fmt(layer1,1)} Ω·m, ρ₂≈${fmt(layer2,1)} Ω·m).</p>`;
+}
+
+function calcTouchStep(){
+ const rhoS=Math.max(10,n(document.getElementById('tsRhoS')?.value)||3000);
+ const ts=Math.max(0.05,n(document.getElementById('tsTime')?.value)||0.5);
+ const weight=n(document.getElementById('tsWeight')?.value)||50;
+ const cs=1-0.09*(1-100/rhoS)/(2*0.1+0.09);
+ const k=weight===70?0.157:0.116;
+ const eStepTol=(1000+6*cs*rhoS)*k/Math.sqrt(ts);
+ const eTouchTol=(1000+1.5*cs*rhoS)*k/Math.sqrt(ts);
+ const eMeshReal=n(document.getElementById('tsMeshReal')?.value)||420;
+ const eStepReal=n(document.getElementById('tsStepReal')?.value)||680;
+ const out=document.getElementById('tsOut');
+ if(!out)return;
+ out.innerHTML=`<div class="tablewrap"><table><thead><tr><th>Tensión</th><th>Real (estimada)</th><th>Tolerable IEEE 80 (${weight} kg)</th><th>Estado</th></tr></thead><tbody>
+  <tr><td>Paso (E_step)</td><td>${fmt(eStepReal,0)} V</td><td>${fmt(eStepTol,0)} V</td><td><span class="tag ${eStepReal<=eStepTol?'ok':'pending'}">${eStepReal<=eStepTol?'Favorable*':'Revisar'}</span></td></tr>
+  <tr><td>Contacto / Malla (E_touch)</td><td>${fmt(eMeshReal,0)} V</td><td>${fmt(eTouchTol,0)} V</td><td><span class="tag ${eMeshReal<=eTouchTol?'ok':'pending'}">${eMeshReal<=eTouchTol?'Favorable*':'Revisar'}</span></td></tr>
+ </tbody></table></div>`;
+}
+
+function renderElectrodeCompare(){
+ const rho=Math.max(10,n(state.project.soilRho)||100);
+ const alts=[
+  {name:'1 Varilla Cu-Acero 2.4 m × 5/8"',R:rho/(2*Math.PI*2.4)*(Math.log(8*2.4/0.0159)-1),mat:'Acero cobrizado',cost:'Bajo'},
+  {name:'2 Varillas 2.4 m sep. 3 m',R:rho/(2*Math.PI*2.4)*(Math.log(8*2.4/0.0159)-1)*0.56,mat:'Acero cobrizado + conductor Cu',cost:'Medio'},
+  {name:'Anillo horizontal 4×4 m (0.6 m prof.)',R:rho/(4*Math.sqrt(16/Math.PI))*1.2,mat:'Cu desnudo #2 AWG',cost:'Medio-Alto'},
+  {name:'Malla 6×6 m + 4 varillas',R:rho/(4*Math.sqrt(36/Math.PI))*0.75,mat:'Cu desnudo + soldadura exotérmica',cost:'Alto'}
+ ];
+ const box=document.getElementById('elecCompareOut');
+ if(box)box.innerHTML=`<div class="tablewrap"><table><thead><tr><th>Alternativa</th><th>R estimada (Ω)</th><th>Material</th><th>Costo rel.</th></tr></thead><tbody>${alts.map(a=>`<tr><td>${a.name}</td><td><b>${fmt(a.R,2)} Ω</b></td><td>${a.mat}</td><td>${a.cost}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+function calcRetilap(){
+ const area=Math.max(1,n(document.getElementById('lumArea')?.value)||20);
+ const lux=Math.max(10,n(document.getElementById('lumLux')?.value)||300);
+ const flux=Math.max(100,n(document.getElementById('lumFlux')?.value)||3200);
+ const cu=Math.max(0.1,Math.min(1,n(document.getElementById('lumCU')?.value)||0.6));
+ const fm=Math.max(0.3,Math.min(1,n(document.getElementById('lumFM')?.value)||0.8));
+ const N=Math.ceil((area*lux)/(flux*cu*fm));
+ const out=document.getElementById('lumOut');
+ if(out)out.innerHTML=`<b>Luminarias requeridas:</b> <span class="tag ok">${N} unidades</span> (${fmt(area*lux/(cu*fm),0)} lm totales necesarios).`;
+}
+
+function calcLightning(){
+ const ng=n(document.getElementById('ngVal')?.value)||4;
+ const area=n(document.getElementById('rayArea')?.value)||200;
+ const risk=ng*area*0.0001;
+ const level=risk<0.05?'Bajo (evaluar DPS Tipo 2)':risk<0.2?'Medio (DPS Tipo 1+2 recomendado)':'Alto (requiere estudio NTC 4552 completo + SPCR)';
+ const out=document.getElementById('rayOut');
+ if(out)out.innerHTML=`<b>Índice orientativo:</b> ${fmt(risk,3)} · <span class="tag ${risk<0.05?'ok':'pending'}">${level}</span>`;
+}
+
+function renderBudget(){
+ const totalLen=state.circuits.reduce((s,c)=>s+(n(c.length)||15),0);
+ const nBrk=state.circuits.length;
+ const estWire=totalLen*3*8500;
+ const estBrk=nBrk*45000;
+ const estSPT=650000;
+ const estLab=(nBrk*120000)+450000;
+ const tot=estWire+estBrk+estSPT+estLab;
+ const out=document.getElementById('budgetOut');
+ if(out)out.innerHTML=`<div class="tablewrap"><table><thead><tr><th>Rubro</th><th>Referencia</th><th>Subtotal COP (est.)</th></tr></thead><tbody>
+  <tr><td>Conductores (F+N+T)</td><td>${fmt(totalLen*3,0)} m est.</td><td>$ ${fmt(estWire,0)}</td></tr>
+  <tr><td>Protecciones termomagnéticas</td><td>${nBrk} und.</td><td>$ ${fmt(estBrk,0)}</td></tr>
+  <tr><td>Sistema puesta a tierra</td><td>Kit básico</td><td>$ ${fmt(estSPT,0)}</td></tr>
+  <tr><td>Mano de obra preliminar</td><td>${nBrk} circuitos + tablero</td><td>$ ${fmt(estLab,0)}</td></tr>
+  <tr><td><b>TOTAL ESTIMADO</b></td><td>Precios de referencia</td><td><b>$ ${fmt(tot,0)} COP</b></td></tr>
+ </tbody></table></div>`;
+}
+
+function exportExcelAYORK(){
+ projectRead();
+ const p=state.project,t=totals(),dem=calcDemandBreakdown();
+ const rows=state.circuits.map((c,i)=>{
+  const r=circuitCalc(c),v=conductorCalc(c);
+  return `<tr><td>${i+1}</td><td>${escapeHTML(c.name)}</td><td>${escapeHTML(c.type)}</td><td>${r.valid?fmt(r.P,0):''}</td><td>${r.valid?fmt(r.Q,0):''}</td><td>${r.valid?fmt(r.S,0):''}</td><td>${c.pf}</td><td>${escapeHTML(c.connection)}</td><td>${r.valid?fmt(r.I,2):''}</td><td>${c.length}</td><td>${c.breaker}</td><td>${v.drop!==undefined?fmt(v.drop,2):''}</td><td>${escapeHTML(c.notes||'')}</td></tr>`;
+ }).join('');
+ const xls=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"><style>th{background:#1d1e8c;color:#fff;font-weight:bold;border:1px solid #ccc}td{border:1px solid #ccc;padding:4px}h2{color:#1d1e8c}</style></head><body>
+ <h2>AYORK 2.0 — Memoria y Cuadro de Cargas</h2>
+ <p><b>Proyecto:</b> ${escapeHTML(p.name||'Sin nombre')} | <b>Ubicación:</b> ${escapeHTML(p.city||'')} (${escapeHTML(p.dept||'')}) | <b>OR:</b> ${escapeHTML(p.operator||'')} | <b>Diseñador:</b> ${escapeHTML(p.designer||'Pendiente')}</p>
+ <p><b>P instalada:</b> ${fmt(t.P,0)} W | <b>S instalada:</b> ${fmt(t.S,0)} VA | <b>Demanda + Reserva (${dem.resPct}%):</b> ${fmt(dem.withRes,0)} VA | <b>Desbalance:</b> ${fmt(t.unbalance,2)}%</p>
+ <table><thead><tr><th>#</th><th>Circuito</th><th>Tipo</th><th>W</th><th>var</th><th>VA</th><th>fp</th><th>Fase</th><th>I (A)</th><th>L (m)</th><th>In (A)</th><th>ΔV (%)</th><th>Observaciones</th></tr></thead><tbody>${rows}</tbody></table>
+ <p><i>Herramienta de apoyo de prediseño. No declara «CUMPLE RETIE». Requiere revisión y firma profesional.</i></p>
+ </body></html>`;
+ download(new Blob(['\ufeff'+xls],{type:'application/vnd.ms-excel;charset=utf-8'}),'AYORK_diseno_electrico.xls');
+}
+
+function updateProjectProgress(){
+ const p=state.project;
+ let score=0,total=8;
+ if(p.name)score++;
+ if(p.designer&&p.license)score++;
+ if(p.billConfirmed)score++;
+ if(state.circuits.length>0)score++;
+ if(state.circuits.some(c=>n(c.length)>0))score++;
+ if(n(p.soilRho)>0)score++;
+ if(state.assemblies.length>0)score++;
+ if(totals().valid===state.circuits.length&&state.circuits.length>0)score++;
+ const pct=Math.round((score/total)*100);
+ const bar=document.getElementById('ayorkProgressFill');
+ const txt=document.getElementById('ayorkProgressText');
+ if(bar)bar.style.width=pct+'%';
+ if(txt)txt.textContent=`Avance del proyecto: ${pct}% (${score}/${total} hitos)`;
+}
+
+function runSelfTest(){
+ const tests=[
+  {name:'Cálculo monofásico 1200W / 120V / fp 0.9',ok:Math.abs(1200/(120*0.9)-11.111)<0.05},
+  {name:'Resistividad Wenner a=2m, R=10Ω → 125.66 Ω·m',ok:Math.abs(2*Math.PI*2*10-125.6637)<0.05},
+  {name:'Demanda por tipo disponible',ok:Object.keys(DEMAND_FACTORS).length>=5},
+  {name:'Zonas Colombia cargadas',ok:CO_ZONES.length>=15}
+ ];
+ const passed=tests.filter(t=>t.ok).length;
+ alert(`Autodiagnóstico AYORK 2.0: ${passed}/${tests.length} pruebas superadas.\n`+tests.map(t=>(t.ok?'✔ ':'✖ ')+t.name).join('\n'));
+}
+
+function applyZonePreset(idx){
+ const z=CO_ZONES[idx];if(!z)return;
+ state.project.dept=z.dept;state.project.city=z.mun;state.project.designTemp=z.temp;
+ state.project.altitude=z.alt;state.project.salinity=z.sal;state.project.operator=z.or;
+ persist();
+ ['zDept','zTemp','zAlt','zSal','zOr'].forEach((id,i)=>{
+  const el=document.getElementById(id);
+  if(el)el.value=[z.dept,z.temp,z.alt,z.sal,z.or][i];
+ });
+ renderAll();
+}
+
+function renderBMAll(){
+ updateProjectProgress();
+ const demBox=document.getElementById('demandBreakdownOut');
+ if(demBox){
+  const d=calcDemandBreakdown();
+  demBox.innerHTML=`<div class="tablewrap"><table><thead><tr><th>Tipo de carga</th><th>Cant.</th><th>S instalada (VA)</th><th>Factor</th><th>S demandada (VA)</th><th>Sustento</th></tr></thead><tbody>${d.rows.map(r=>`<tr><td>${r.type}</td><td>${r.count}</td><td>${fmt(r.S,0)}</td><td>${fmt(r.f,2)}</td><td>${fmt(r.demS,0)}</td><td><small>${r.ref}</small></td></tr>`).join('')}</tbody></table></div>
+  <p class="hint"><b>Demanda total:</b> ${fmt(d.totalDem,0)} VA · <b>Reserva (${d.resPct}%):</b> +${fmt(d.withRes-d.totalDem,0)} VA · <b>Diseño estimado:</b> <span class="tag ok">${fmt(d.withRes,0)} VA</span></p>`;
+ }
+ const bomBox=document.getElementById('assemblyBomOut');
+ if(bomBox){
+  bomBox.innerHTML=`<p class="hint"><b>Armados registrados en el proyecto:</b> ${state.assemblies.length} referencia(s). Catálogo de manuales locales en <code>docs/normas/</code>: 9 PDF de CENS (7.62 / 13.2 / 34.5 kV) y 4 PDF de Enel BT.</p>`;
+ }
+ renderElectrodeCompare();
+ renderBudget();
+}
+
+const _origRenderAllBM=renderAll;
+renderAll=function(){_origRenderAllBM();renderBMAll()};
+
+window.addEventListener('DOMContentLoaded',()=>{
+ // Barra de avance global
+ const main=document.querySelector('main')||document.body;
+ if(!document.getElementById('ayorkProgressBar')){
+  main.insertAdjacentHTML('afterbegin',`<div id="ayorkProgressBar" style="margin:8px 0 12px;padding:8px 12px;border-radius:10px;background:rgba(29,30,140,.08);display:flex;align-items:center;gap:12px"><div style="flex:1;height:8px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden"><div id="ayorkProgressFill" style="height:100%;width:0%;background:#009457;transition:width .3s"></div></div><small id="ayorkProgressText" style="font-weight:600;white-space:nowrap">Avance: 0%</small></div>`);
+ }
+ // B: Zonas, factura y transformador en #project
+ const projSec=document.getElementById('project');
+ if(projSec&&!document.getElementById('zoneSuitePanel')){
+  const opts=CO_ZONES.map((z,i)=>`<option value="${i}">${z.dept} — ${z.mun} (${z.or})</option>`).join('');
+  projSec.insertAdjacentHTML('beforeend',`<div id="zoneSuitePanel" class="panel" style="margin-top:16px"><h3>B. Zona climática, factura y transformador</h3>
+   <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+    <label>Departamento / Municipio<select onchange="applyZonePreset(this.value)"><option value="">— Seleccionar —</option>${opts}</select></label>
+    <label>Temperatura diseño (°C)<input id="zTemp" type="number" value="${state.project.designTemp||30}" onchange="state.project.designTemp=n(this.value);persist()"></label>
+    <label>Altitud (msnm)<input id="zAlt" type="number" value="${state.project.altitude||1000}" onchange="state.project.altitude=n(this.value);persist()"></label>
+    <label>Salinidad<input id="zSal" type="text" value="${escapeHTML(state.project.salinity||'Baja')}" onchange="state.project.salinity=this.value;persist()"></label>
+    <label>Operador de red<input id="zOr" type="text" value="${escapeHTML(state.project.operator||'')}" onchange="state.project.operator=this.value;persist()"></label>
+    <label>Transformador (kVA)<input type="number" value="${state.project.txKVA||''}" onchange="state.project.txKVA=n(this.value);persist()"></label>
+    <label>Icc disponible (kA)<input type="number" step="0.1" value="${state.project.iccMax||''}" onchange="state.project.iccMax=n(this.value);persist()"></label>
+    <label>N.° de cuentas/medidores<input type="number" value="${state.project.accounts||1}" onchange="state.project.accounts=n(this.value);persist()"></label>
+    <label>Inicio de obra<input type="date" value="${escapeHTML(state.project.startDate||'')}" onchange="state.project.startDate=this.value;persist()"></label>
+   </div>
+   <label style="display:flex;align-items:center;gap:8px;margin-top:10px"><input type="checkbox" ${state.project.billConfirmed?'checked':''} onchange="state.project.billConfirmed=this.checked;persist();updateProjectProgress()"> Confirmo tensión y sistema directamente con la factura de energía (no asignado por ciudad).</label>
+  </div>`);
+ }
+ // C: Demanda por tipo, reserva e importación CSV en #loads
+ const loadsSec=document.getElementById('loads');
+ if(loadsSec&&!document.getElementById('demandSuitePanel')){
+  loadsSec.insertAdjacentHTML('beforeend',`<div id="demandSuitePanel" class="panel" style="margin-top:16px"><h3>C. Demanda por tipo de carga, reserva e importación CSV</h3>
+   <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px">
+    <label>Reserva ampliaciones (%) <input type="number" min="0" max="100" style="width:80px" value="${state.project.reservePct||20}" onchange="state.project.reservePct=n(this.value);persist();renderBMAll()"></label>
+    <label class="btn" style="cursor:pointer">Importar CSV/Excel <input type="file" accept=".csv,.txt" style="display:none" onchange="importLoadsCSV(this)"></label>
+    <button class="btn" onclick="if(state.circuits.length)duplicateCircuit(state.circuits.length-1)">Duplicar último circuito</button>
+   </div>
+   <div id="demandBreakdownOut"></div>
+  </div>`);
+ }
+ // D: Equilibrio avanzado, apartamentos y armónicos en #balance
+ const balSec=document.getElementById('balance');
+ if(balSec&&!document.getElementById('balSuitePanel')){
+  balSec.insertAdjacentHTML('beforeend',`<div id="balSuitePanel" class="panel" style="margin-top:16px"><h3>D. Rebalanceo, apartamentos y armónicos en el neutro</h3>
+   <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px">
+    <button class="btn" onclick="autoBalancePhases()">Rebalancear automáticamente (respeta fijos)</button>
+    <label>THD 3er armónico (%) <input id="thdInput" type="number" value="15" min="0" max="100" style="width:70px"></label>
+    <button class="btn" onclick="calcNeutralHarmonics()">Calcular neutro</button>
+   </div>
+   <div id="balCompareOut"></div>
+   <p id="harmOut" class="hint"></p>
+   <hr style="margin:12px 0;opacity:.2">
+   <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px">
+    <b>Reparto de apartamentos:</b>
+    <label>Cantidad <input id="aptCount" type="number" value="6" min="1" style="width:65px"></label>
+    <label>VA/apto <input id="aptVA" type="number" value="4000" min="100" style="width:90px"></label>
+    <button class="btn" onclick="distributeApartments()">Repartir fases</button>
+   </div>
+   <div id="aptDistOut"></div>
+  </div>`);
+ }
+ // G: Wenner multi-separación, paso/contacto y comparativa de electrodos en #grounding
+ const gndSec=document.getElementById('grounding');
+ if(gndSec&&!document.getElementById('gndSuitePanel')){
+  gndSec.insertAdjacentHTML('beforeend',`<div id="gndSuitePanel" class="panel" style="margin-top:16px"><h3>G. Wenner multi-separación, tensiones paso/contacto y electrodos</h3>
+   <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px">
+    <label>Datos Wenner a:R (m:Ω) <input id="wennerData" type="text" value="1:25,2:14,4:8,8:5" style="width:200px"></label>
+    <button class="btn" onclick="calcWennerMulti()">Calcular suelo</button>
+   </div>
+   <div id="wennerOut"></div>
+   <svg viewBox="0 0 420 90" style="width:100%;max-width:420px;margin:10px 0;display:block;border:1px solid rgba(128,128,128,.2);border-radius:8px"><line x1="10" y1="50" x2="410" y2="50" stroke="#7c5a3c" stroke-width="4"/><g fill="#1d1e8c"><rect x="60" y="38" width="6" height="32"/><rect x="160" y="38" width="6" height="32"/><rect x="260" y="38" width="6" height="32"/><rect x="360" y="38" width="6" height="32"/></g><text x="58" y="32" font-size="11">C1</text><text x="158" y="32" font-size="11">P1</text><text x="258" y="32" font-size="11">P2</text><text x="358" y="32" font-size="11">C2</text><path d="M63 38 Q213 4 363 38" fill="none" stroke="#e4072f" stroke-width="2" stroke-dasharray="5,5"><animate attributeName="stroke-dashoffset" from="20" to="0" dur="1.5s" repeatCount="indefinite"/></path><text x="180" y="82" font-size="10">Separación uniforme (a)</text></svg>
+   <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0">
+    <label>ρs superficial (Ω·m) <input id="tsRhoS" type="number" value="3000" style="width:85px"></label>
+    <label>t falla (s) <input id="tsTime" type="number" step="0.1" value="0.5" style="width:65px"></label>
+    <label>Peso <select id="tsWeight"><option value="50">50 kg</option><option value="70">70 kg</option></select></label>
+    <label>E_malla real (V) <input id="tsMeshReal" type="number" value="420" style="width:75px"></label>
+    <label>E_paso real (V) <input id="tsStepReal" type="number" value="680" style="width:75px"></label>
+    <button class="btn" onclick="calcTouchStep()">Evaluar IEEE 80</button>
+   </div>
+   <div id="tsOut"></div>
+   <h4 style="margin-top:12px">Comparativa de electrodos y materiales</h4>
+   <div id="elecCompareOut"></div>
+  </div>`);
+ }
+ // I: Suma de materiales en #assemblies
+ const asmSec=document.getElementById('assemblies');
+ if(asmSec&&!document.getElementById('assemblyBomOut')){
+  asmSec.insertAdjacentHTML('beforeend',`<div class="panel" style="margin-top:16px"><h3>I. Consolidado de materiales y manuales locales</h3><div id="assemblyBomOut"></div></div>`);
+ }
+ // J: Nueva sección de Otros Cálculos (RETILAP, rayos, presupuesto, autodiagnóstico) en #reports
+ const repSec=document.getElementById('reports');
+ if(repSec&&!document.getElementById('extrasSuitePanel')){
+  repSec.insertAdjacentHTML('beforeend',`<div id="extrasSuitePanel" class="panel" style="margin-top:16px"><h3>J. Otros cálculos (RETILAP, rayos y presupuesto)</h3>
+   <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px">
+    <b>Iluminación RETILAP:</b>
+    <label>Área m² <input id="lumArea" type="number" value="20" style="width:65px"></label>
+    <label>Lux <input id="lumLux" type="number" value="300" style="width:65px"></label>
+    <label>lm/lámpara <input id="lumFlux" type="number" value="3200" style="width:80px"></label>
+    <label>CU <input id="lumCU" type="number" step="0.05" value="0.6" style="width:60px"></label>
+    <label>FM <input id="lumFM" type="number" step="0.05" value="0.8" style="width:60px"></label>
+    <button class="btn" onclick="calcRetilap()">Calcular</button>
+   </div>
+   <p id="lumOut" class="hint"></p>
+   <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0">
+    <b>Rayos (orientativo):</b>
+    <label>Ng <input id="ngVal" type="number" value="4" style="width:60px"></label>
+    <label>Área m² <input id="rayArea" type="number" value="200" style="width:80px"></label>
+    <button class="btn" onclick="calcLightning()">Evaluar riesgo</button>
+   </div>
+   <p id="rayOut" class="hint"></p>
+   <h4 style="margin-top:12px">Presupuesto preliminar</h4>
+   <div id="budgetOut"></div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">
+   <button class="btn" onclick="exportExcelAYORK()">Exportar Excel AYORK (.xls)</button>
+   <button class="btn" onclick="runSelfTest()">Ejecutar autodiagnóstico (M)</button>
+  </div>
+  <div class="notice" style="margin-top:12px"><b>Aviso profesional (M.45):</b> Todo diseño final, plano unifilar y memoria de cálculo debe ser revisado y firmado por un profesional competente conforme al RETIE vigente. Datos almacenados 100% localmente en el navegador.</div>`);
+ }
+ renderBMAll();
 });

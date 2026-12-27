@@ -955,14 +955,11 @@ document.addEventListener('DOMContentLoaded',()=>{
  }
 });
 
-/* === Restaurar sección activa al recargar la página === */
+/* === Restaurar sección activa solo si viene en la URL (#hash) === */
 window.addEventListener('DOMContentLoaded',()=>{
  setTimeout(()=>{
   const hash=(location.hash||'').replace(/^#/,'').trim();
-  let saved='';
-  try{saved=localStorage.getItem('ayork_active_page')||''}catch(e){}
-  const target=(hash&&document.getElementById(hash))?hash:((saved&&document.getElementById(saved))?saved:'');
-  if(target&&target!=='dashboard')go(target);
+  if(hash&&hash!=='dashboard'&&document.getElementById(hash))go(hash);
  },0);
 });
 
@@ -1373,10 +1370,10 @@ const _origRenderAllBM=renderAll;
 renderAll=function(){_origRenderAllBM();renderBMAll()};
 
 window.addEventListener('DOMContentLoaded',()=>{
- // Barra de avance global
- const main=document.querySelector('main')||document.body;
+ // Barra de avance global (dentro de .content para no desplazar la barra superior)
+ const main=document.querySelector('.content')||document.querySelector('main')||document.body;
  if(!document.getElementById('ayorkProgressBar')){
-  main.insertAdjacentHTML('afterbegin',`<div id="ayorkProgressBar" style="margin:8px 0 12px;padding:8px 12px;border-radius:10px;background:rgba(29,30,140,.08);display:flex;align-items:center;gap:12px"><div style="flex:1;height:8px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden"><div id="ayorkProgressFill" style="height:100%;width:0%;background:#009457;transition:width .3s"></div></div><small id="ayorkProgressText" style="font-weight:600;white-space:nowrap">Avance: 0%</small></div>`);
+  main.insertAdjacentHTML('afterbegin',`<div id="ayorkProgressBar" style="margin:0 0 14px;padding:8px 12px;border-radius:10px;background:rgba(29,30,140,.08);display:flex;align-items:center;gap:12px"><div style="flex:1;height:8px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden"><div id="ayorkProgressFill" style="height:100%;width:0%;background:#009457;transition:width .3s"></div></div><small id="ayorkProgressText" style="font-weight:600;white-space:nowrap">Avance: 0%</small></div>`);
  }
  // B: Zonas, factura y transformador en #project
  const projSec=document.getElementById('project');

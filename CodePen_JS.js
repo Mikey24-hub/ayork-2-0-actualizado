@@ -895,18 +895,20 @@ function calcConduit(){
  </div>`;
 }
 
-// Ampliar go() para incluir 'solar'
+// Ampliar go() para incluir 'solar' (preservando hash, localStorage y opts)
 const _origGoSolar=go;
-go=function(id){
+go=function(id,opts){
  if(id==='solar'){
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='solar'));
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page==='solar'));
   const cr=$('crumb');if(cr)cr.textContent='Solar FV';
+  try{localStorage.setItem('ayork_active_page','solar')}catch(e){}
+  try{if(location.hash!=='#solar')history.replaceState(null,'','#solar')}catch(e){}
   calcSolar();
-  window.scrollTo({top:0,behavior:'smooth'});
+  if(!(opts&&opts.noScroll)){window.scrollTo({top:0,behavior:(opts&&opts.instant)?'auto':'smooth'})}
   return;
  }
- _origGoSolar(id);
+ _origGoSolar(id,opts);
 };
 
 document.addEventListener('DOMContentLoaded',()=>{
